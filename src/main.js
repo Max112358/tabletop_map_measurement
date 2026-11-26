@@ -56,6 +56,14 @@ fileInput.addEventListener("change", async () => {
   fileInput.value = "";
   if (!file) return;
 
+  const persisted = await saveImage(file);
+  if (!persisted) {
+    alert(
+      "Image could not be saved for future sessions. " +
+        "It will work for this session only.",
+    );
+  }
+
   const dataUrl = await new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
@@ -63,12 +71,6 @@ fileInput.addEventListener("change", async () => {
     reader.readAsDataURL(file);
   });
 
-  if (!saveImage(dataUrl)) {
-    alert(
-      "Image is too large to save in local storage. " +
-        "It will work for this session but will not be remembered.",
-    );
-  }
   setImage(await decodeImage(dataUrl));
 });
 
